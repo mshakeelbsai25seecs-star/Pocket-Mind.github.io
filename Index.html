@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketMind — Offline & Online AI for Android</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: rgba(255,255,255,.06);
+      --panel-2: rgba(255,255,255,.1);
+      --border: rgba(255,255,255,.12);
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --muted-2: #94a3b8;
+      --cyan: #22d3ee;
+      --violet: #8b5cf6;
+      --pink: #ec4899;
+      --green: #22c55e;
+      --yellow: #facc15;
+      --radius: 28px;
+      --shadow: 0 30px 80px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(34,211,238,.22), transparent 32%),
+        radial-gradient(circle at 90% 80%, rgba(139,92,246,.22), transparent 35%),
+        radial-gradient(circle at 5% 35%, rgba(236,72,153,.12), transparent 28%),
+        #020617;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      opacity: .18;
+      background-image:
+        linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border);
+      background: rgba(2,6,23,.78);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: max-content;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 14px 35px rgba(34,211,238,.22);
+      font-size: 24px;
+    }
+
+    .brand strong { display: block; font-size: 18px; letter-spacing: -.03em; }
+    .brand span { display: block; color: var(--muted-2); font-size: 12px; margin-top: 2px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover { color: white; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      cursor: pointer;
+      border-radius: 18px;
+      padding: 14px 20px;
+      font-weight: 900;
+      transition: transform .2s ease, background .2s ease, border .2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: white;
+      box-shadow: 0 22px 55px rgba(34,211,238,.23);
+    }
+    .btn-light { background: white; color: #020617; }
+    .btn-ghost { background: rgba(255,255,255,.09); color: white; border: 1px solid var(--border); }
+
+    .mobile-menu-btn { display: none; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      align-items: center;
+      gap: 50px;
+      padding: 74px 0 96px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.09);
+      color: rgba(255,255,255,.9);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(46px, 7vw, 84px);
+      line-height: .99;
+      letter-spacing: -.07em;
+      font-weight: 950;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #67e8f9, #c4b5fd, #f0abfc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 34px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 680px;
+      margin-top: 40px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .stat strong { display: block; font-size: 28px; letter-spacing: -.05em; }
+    .stat span { display: block; margin-top: 4px; color: var(--muted-2); font-size: 12px; line-height: 1.45; }
+
+    .phone-wrap {
+      position: relative;
+      width: min(380px, 100%);
+      margin: 0 auto;
+    }
+
+    .phone-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -34px;
+      border-radius: 55px;
+      background: linear-gradient(135deg, rgba(34,211,238,.28), rgba(139,92,246,.22), rgba(236,72,153,.22));
+      filter: blur(38px);
+    }
+
+    .phone {
+      position: relative;
+      border-radius: 42px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: #020617;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .phone-screen {
+      min-height: 650px;
+      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: linear-gradient(180deg, #0f172a, #020617);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .speaker { width: 82px; height: 6px; background: rgba(255,255,255,.18); border-radius: 999px; margin: 0 auto 18px; }
+
+    .app-hero {
+      border-radius: 28px;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(34,211,238,.20), rgba(139,92,246,.18), rgba(255,255,255,.04));
+    }
+
+    .app-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .app-small { color: rgba(207,250,254,.75); font-size: 12px; margin: 0; }
+    .app-title { margin: 2px 0 0; font-size: 22px; font-weight: 950; letter-spacing: -.04em; }
+    .app-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px; background: rgba(255,255,255,.1); font-size: 22px; }
+
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .mini-card { border-radius: 18px; background: rgba(255,255,255,.1); padding: 13px; }
+    .mini-card b { display: block; margin-top: 8px; font-size: 12px; }
+
+    .phone-card { border-radius: 20px; background: rgba(255,255,255,.06); padding: 14px; margin-top: 12px; }
+    .progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); margin-top: 10px; overflow: hidden; }
+    .progress span { display: block; width: 92%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+    .message-user, .message-ai { border-radius: 18px; padding: 13px; margin-top: 12px; font-size: 13px; line-height: 1.45; }
+    .message-user { background: rgba(255,255,255,.07); }
+    .message-ai { background: rgba(34,211,238,.15); }
+    .message-user small, .message-ai small { display: block; color: var(--muted-2); margin-bottom: 4px; }
+
+    section { padding: 88px 0; }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(103,232,249,.25);
+      background: rgba(34,211,238,.1);
+      color: #cffafe;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(34px, 4.6vw, 58px);
+      line-height: 1.05;
+      letter-spacing: -.06em;
+      font-weight: 950;
+    }
+
+    .section-intro {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 42px;
+    }
+    .section-intro p { color: var(--muted); font-size: 18px; line-height: 1.75; margin: 0; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.18);
+      transition: transform .22s ease, border .22s ease, background .22s ease;
+    }
+    .feature:hover { transform: translateY(-5px); border-color: rgba(103,232,249,.45); background: rgba(255,255,255,.09); }
+    .feature-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 18px; background: linear-gradient(135deg, var(--cyan), var(--violet)); font-size: 24px; margin-bottom: 18px; }
+    .feature h3 { margin: 0; font-size: 18px; }
+    .feature p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .speed-panel {
+      border: 1px solid var(--border);
+      border-radius: 34px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .speed-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .speed-copy { padding: 48px; }
+    .speed-copy p { color: var(--muted); font-size: 17px; line-height: 1.8; }
+    .bar-item { margin-top: 22px; }
+    .bar-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 8px; }
+    .bar-head b { display: block; }
+    .bar-head small { color: var(--muted-2); }
+    .bar { height: 12px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+    .speed-art {
+      position: relative;
+      padding: 48px;
+      background: radial-gradient(circle at 30% 20%, rgba(34,211,238,.25), transparent 28%), radial-gradient(circle at 80% 70%, rgba(139,92,246,.24), transparent 35%), rgba(255,255,255,.03);
+    }
+    .glass-card { border: 1px solid var(--border); background: rgba(2,6,23,.52); border-radius: 28px; padding: 24px; backdrop-filter: blur(16px); margin-bottom: 16px; }
+    .glass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .note { border: 1px solid rgba(250,204,21,.22); background: rgba(250,204,21,.08); color: #fef3c7; border-radius: 20px; padding: 14px; font-size: 12px; line-height: 1.55; }
+
+    .steps-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 44px; align-items: start; }
+    .steps-grid p { color: var(--muted); font-size: 17px; line-height: 1.8; }
+    .steps { display: grid; gap: 15px; }
+    .step { display: flex; gap: 16px; align-items: flex-start; border: 1px solid var(--border); background: var(--panel); border-radius: 26px; padding: 20px; }
+    .step-num { width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 16px; background: white; color: #020617; font-weight: 950; }
+    .step b { display: block; margin-bottom: 6px; }
+    .step span { color: var(--muted-2); font-size: 13px; }
+
+    .audience-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .audience-card { border: 1px solid var(--border); background: var(--panel); border-radius: 30px; padding: 28px; }
+    .audience-card h3 { margin: 18px 0 10px; font-size: 22px; }
+    .audience-card p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .price-card { border: 1px solid var(--border); background: var(--panel); border-radius: 34px; padding: 30px; }
+    .price-card.featured { border-color: rgba(103,232,249,.55); background: rgba(34,211,238,.1); box-shadow: 0 30px 80px rgba(34,211,238,.1); }
+    .price-card h3 { margin: 18px 0 4px; font-size: 25px; }
+    .price-card .tag { color: var(--muted-2); font-size: 14px; }
+    .price { font-size: 34px; font-weight: 950; margin: 24px 0; letter-spacing: -.05em; }
+    .price-list { display: grid; gap: 12px; margin-bottom: 26px; }
+    .price-list div { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
+
+    .lead-panel {
+      max-width: 920px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 42px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(34,211,238,.35), rgba(139,92,246,.28), rgba(236,72,153,.22));
+      box-shadow: var(--shadow);
+    }
+    .lead-inner {
+      border-radius: 41px;
+      background: rgba(2,6,23,.85);
+      padding: 54px;
+      text-align: center;
+      backdrop-filter: blur(18px);
+    }
+    .lead-icon { width: 66px; height: 66px; display: grid; place-items: center; margin: 0 auto 22px; border-radius: 24px; background: linear-gradient(135deg, var(--cyan), var(--violet)); font-size: 30px; }
+    .lead-inner p { color: var(--muted); font-size: 17px; line-height: 1.75; }
+    .lead-form { display: flex; max-width: 600px; margin: 30px auto 0; gap: 12px; }
+    .lead-form input { flex: 1; min-height: 56px; border-radius: 18px; border: 1px solid var(--border); background: rgba(255,255,255,.09); color: white; padding: 0 18px; outline: none; }
+    .lead-form input:focus { border-color: rgba(103,232,249,.7); }
+    .success { color: #a5f3fc; font-weight: 800; margin-top: 16px; display: none; }
+    .tiny { margin-top: 18px; color: #64748b !important; font-size: 12px !important; }
+
+    footer { border-top: 1px solid var(--border); padding: 34px 0; color: var(--muted-2); font-size: 14px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a:hover { color: white; }
+
+    .fade-up { animation: fadeUp .75s ease both; }
+    .delay-1 { animation-delay: .08s; }
+    .delay-2 { animation-delay: .16s; }
+    .delay-3 { animation-delay: .24s; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .hero, .section-intro, .speed-grid, .steps-grid { grid-template-columns: 1fr; }
+      .features-grid, .audience-grid, .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links, .nav-cta { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 28px, 1180px); }
+      .hero { padding-top: 44px; padding-bottom: 60px; }
+      .hero-actions, .lead-form { flex-direction: column; }
+      .btn { width: 100%; }
+      .stats, .features-grid, .audience-grid, .pricing-grid, .glass-grid { grid-template-columns: 1fr; }
+      .speed-copy, .speed-art, .lead-inner { padding: 28px; }
+      section { padding: 60px 0; }
+      .phone-screen { min-height: 560px; }
+      .nav-inner { padding: 13px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <div class="brand-icon">🧠</div>
+        <div><strong>PocketMind</strong><span>AI that lives in your pocket</span></div>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#speed">Speed</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a class="btn btn-light nav-cta" href="#lead">Get early access →</a>
+      <button class="btn btn-ghost mobile-menu-btn" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="container hero">
+      <div>
+        <div class="badges fade-up">
+          <span class="badge">✨ Offline, online, voice and characters</span>
+          <span class="badge">🛡️ API keys stay on device</span>
+        </div>
+        <h1 class="fade-up delay-1">The AI app that works <span class="gradient-text">online and offline</span>.</h1>
+        <p class="fade-up delay-2">PocketMind combines local GGUF models, Groq, Gemini, voice input, voice replies, AI characters, and custom model loading inside one polished Android app.</p>
+        <div class="hero-actions fade-up delay-3">
+          <a class="btn btn-primary" href="#lead">Get PocketMind →</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <div class="stats fade-up delay-3">
+          <div class="stat"><strong>64</strong><span>GPU layers supported on compatible devices</span></div>
+          <div class="stat"><strong>2</strong><span>Online providers: Groq + Gemini</span></div>
+          <div class="stat"><strong>∞</strong><span>Custom characters and GGUF models</span></div>
+        </div>
+      </div>
+
+      <div class="phone-wrap fade-up delay-2">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="speaker"></div>
+            <div class="app-hero">
+              <div class="app-row">
+                <div><p class="app-small">PocketMind</p><p class="app-title">Local + Online AI</p></div>
+                <div class="app-icon">🧠</div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-card">👥<b>Characters</b></div>
+                <div class="mini-card">📁<b>Custom GGUF</b></div>
+              </div>
+            </div>
+            <div class="phone-card"><b>⚡ Vulkan GPU enabled</b><div class="progress"><span></span></div><small>64 GPU layers selected</small></div>
+            <div class="message-user"><small>You</small>Explain this code like I am a beginner.</div>
+            <div class="message-ai"><small>PocketMind</small>Sure — I’ll break it into simple steps...</div>
+            <div class="phone-card">🎙️ Voice input · 🔊 Voice reply · ⏹ Stop anytime</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="container">
+      <div class="section-label">✨ Features</div>
+      <div class="section-intro">
+        <h2>Everything users need, clearly available.</h2>
+        <p>No hidden corner features. PocketMind is designed around obvious choices: online AI, offline models, custom GGUF files, characters, voice, and performance controls.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature"><div class="feature-icon">📴</div><h3>Offline AI chat</h3><p>Run GGUF models directly on your phone without internet once the model is downloaded.</p></div>
+        <div class="feature"><div class="feature-icon">🌐</div><h3>Online AI when needed</h3><p>Use Groq and Gemini through your own free API keys for fast cloud responses.</p></div>
+        <div class="feature"><div class="feature-icon">👥</div><h3>AI characters</h3><p>Switch between personalities, assistants, and custom characters for different styles of help.</p></div>
+        <div class="feature"><div class="feature-icon">📁</div><h3>Custom GGUF models</h3><p>Bring your own local models from phone storage and load them inside the app.</p></div>
+        <div class="feature"><div class="feature-icon">⚙️</div><h3>Vulkan GPU acceleration</h3><p>On supported phones, push layers to the GPU for a major speed boost.</p></div>
+        <div class="feature"><div class="feature-icon">🎙️</div><h3>Voice input and replies</h3><p>Speak your message, get spoken replies, and stop voice playback whenever you want.</p></div>
+      </div>
+    </section>
+
+    <section id="speed" class="container">
+      <div class="speed-panel">
+        <div class="speed-grid">
+          <div class="speed-copy">
+            <div class="section-label">📈 Performance</div>
+            <h2>Local speed that finally feels serious.</h2>
+            <p>On supported Vulkan phones, setting GPU layers up to 64 can dramatically improve local response speed. In your testing, local replies became close enough to online models that the app feels fast, private, and practical at the same time.</p>
+            <div class="bar-item"><div class="bar-head"><div><b>CPU only</b><small>Reliable offline baseline</small></div><b>42%</b></div><div class="bar"><span style="width:42%"></span></div></div>
+            <div class="bar-item"><div class="bar-head"><div><b>Vulkan GPU</b><small>Faster local inference</small></div><b>74%</b></div><div class="bar"><span style="width:74%"></span></div></div>
+            <div class="bar-item"><div class="bar-head"><div><b>64 GPU layers</b><small>Near online-like feel on supported devices</small></div><b>94%</b></div><div class="bar"><span style="width:94%"></span></div></div>
+          </div>
+          <div class="speed-art">
+            <div class="glass-card"><h3>⚡ 64 GPU Layers</h3><p>Designed for users who want the fastest local experience their phone can handle.</p></div>
+            <div class="glass-grid">
+              <div class="glass-card"><h3>🔒 Private</h3><p>Offline chats stay local.</p></div>
+              <div class="glass-card"><h3>🚀 Fast</h3><p>GPU acceleration available.</p></div>
+            </div>
+            <div class="note">Performance depends on phone GPU, RAM, model size, quantization, context size, and temperature settings.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="container">
+      <div class="section-label">📱 How it works</div>
+      <div class="steps-grid">
+        <div><h2>Simple enough for anyone. Powerful enough for builders.</h2><p>Users do not need to understand model files, API endpoints, or GPU layers to start. The app guides them through the right path.</p></div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div><b>Choose your AI mode</b><span>Online AI, local model, custom GGUF, or character mode.</span></div></div>
+          <div class="step"><div class="step-num">2</div><div><b>Set it up once</b><span>Download a model, load a GGUF file, or add your free API key.</span></div></div>
+          <div class="step"><div class="step-num">3</div><div><b>Start chatting</b><span>Use text, voice input, voice replies, and custom characters.</span></div></div>
+          <div class="step"><div class="step-num">4</div><div><b>Boost performance</b><span>Enable Vulkan GPU and increase GPU layers on supported phones.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="audience-grid">
+        <div class="audience-card"><h3>🎓 For students</h3><p>Ask questions, learn concepts, summarize notes, and use offline AI when internet is unavailable.</p></div>
+        <div class="audience-card"><h3>🎨 For creators</h3><p>Generate content, brainstorm ideas, use character personalities, and speak naturally with voice.</p></div>
+        <div class="audience-card"><h3>💼 For professionals</h3><p>Use your own online keys, keep local chats private, and load custom models for specific tasks.</p></div>
+      </div>
+    </section>
+
+    <section id="pricing" class="container">
+      <div class="section-label">⭐ Plans</div>
+      <h2>Start simple. Grow into power.</h2>
+      <p style="color:var(--muted);font-size:17px;line-height:1.7;max-width:720px">Use this section to capture leads now and introduce paid plans when you are ready.</p>
+      <div class="pricing-grid" style="margin-top:34px">
+        <div class="price-card"><span class="badge">Early testers</span><h3>Starter</h3><div class="tag">For first users</div><div class="price">$0</div><div class="price-list"><div>✅ Offline models</div><div>✅ Online API-key setup</div><div>✅ Characters</div><div>✅ Voice input</div><div>✅ Custom GGUF support</div></div><a class="btn btn-ghost" href="#lead">Join waitlist</a></div>
+        <div class="price-card featured"><span class="badge">Most requested</span><h3>Pro</h3><div class="tag">For power users</div><div class="price">Coming soon</div><div class="price-list"><div>✅ Everything in Starter</div><div>✅ Advanced model presets</div><div>✅ Premium character packs</div><div>✅ Priority builds</div><div>✅ Early feature access</div></div><a class="btn btn-primary" href="#lead">Reserve access</a></div>
+        <div class="price-card"><span class="badge">Business</span><h3>Custom</h3><div class="tag">For teams and companies</div><div class="price">Custom</div><div class="price-list"><div>✅ Custom app branding</div><div>✅ Company chatbot</div><div>✅ Private workflows</div><div>✅ Deployment support</div><div>✅ Custom integrations</div></div><a class="btn btn-ghost" href="#lead">Contact us</a></div>
+      </div>
+    </section>
+
+    <section id="lead" class="container">
+      <div class="lead-panel">
+        <div class="lead-inner">
+          <div class="lead-icon">⬇️</div>
+          <h2>Get early access to PocketMind.</h2>
+          <p>Join the list for APK access, updates, feature releases, and launch pricing.</p>
+          <form class="lead-form" onsubmit="event.preventDefault(); document.querySelector('.success').style.display='block';">
+            <input type="email" required placeholder="Enter your email" />
+            <button class="btn btn-light" type="submit">Join waitlist</button>
+          </form>
+          <div class="success">Thanks — you are on the PocketMind early-access list.</div>
+          <p class="tiny">Connect this form to Formspree, Google Sheets, Supabase, Firebase, or your own backend to store leads.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 PocketMind. Built for private, flexible AI on Android.</div>
+      <div class="footer-links"><a href="#features">Features</a><a href="#speed">Speed</a><a href="#lead">Contact</a></div>
+    </div>
+  </footer>
+</body>
+</html>
